@@ -377,4 +377,13 @@ function updateMediaSession(verse) {
   });
 }
 
-bootstrapController.boot();
+bootstrapController.boot().catch((error) => {
+  console.error("앱 시작 실패", error);
+  const message = navigator.onLine === false
+    ? "처음 한 번은 인터넷에 연결된 상태에서 열어야 합니다. 연결 후 다시 열어 주세요."
+    : "데이터를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.";
+  const pathEl = document.getElementById("readerPath");
+  const todayEl = document.getElementById("todayMessage");
+  if (pathEl) pathEl.textContent = message;
+  if (todayEl) todayEl.textContent = message;
+});
