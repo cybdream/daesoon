@@ -28,6 +28,11 @@ jobs:
       - name: 웹 빌드
         run: npm run build:web
 
+      - name: 배포 전 페이지 확인 (스크립트·목차 로드)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:smoke
+
       - name: GitHub Pages 배포
         uses: peaceiris/actions-gh-pages@v4
         with:
