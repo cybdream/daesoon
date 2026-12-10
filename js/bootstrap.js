@@ -53,7 +53,8 @@ export function createBootstrapController(deps) {
       const registration = await navigator.serviceWorker.register(`sw.js?v=${appCacheVersion}`, {
         updateViaCache: "none"
       });
-      await registration.update();
+      // KO: 업데이트 확인은 기다리지 않습니다(오프라인에서 시작이 늦어지지 않게).
+      registration.update().catch(() => {});
     } catch (error) {
       console.warn("ServiceWorker 등록 실패", error);
     }
@@ -75,12 +76,29 @@ export function createBootstrapController(deps) {
     });
   }
 
+  // KO: 이 앱 버전으로 이미 데이터를 넣어 두었으면 1MB 파일을 다시 받지 않습니다.
+  //     받아야 하는데 실패하면(오프라인 등) 기존 IndexedDB 데이터로 계속 엽니다.
   async function ensureDatasetFresh() {
     const storedVersion = storage.getItem("dg_dataset_version");
-    const response = await fetch(`${dataUrl}?v=${appCacheVersion}`);
-    const payload = await response.json();
+    const storedAppVersion = storage.getItem("dg_dataset_app_version");
+    if (storedVersion && storedAppVersion === appCacheVersion && (await countVerses()) > 0) {
+      return;
+    }
 
-    if (storedVersion !== payload.version) {
+    let payload;
+    try {
+      const response = await fetch(`${dataUrl}?v=${appCacheVersion}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      payload = await response.json();
+    } catch (error) {
+      if (storedVersion && (await countVerses()) > 0) {
+        console.warn("데이터 갱신 실패, 저장된 데이터로 계속합니다.", error);
+        return;
+      }
+      throw error;
+    }
+
+    if (storedVersion !== payload.version || (await countVerses()) === 0) {
       const tx = state.db.transaction("verses", "readwrite");
       const store = tx.objectStore("verses");
       store.clear();
@@ -88,6 +106,12 @@ export function createBootstrapController(deps) {
       await transactionDone(tx);
       storage.setItem("dg_dataset_version", payload.version);
     }
+    storage.setItem("dg_dataset_app_version", appCacheVersion);
+  }
+
+  function countVerses() {
+    const tx = state.db.transaction("verses", "readonly");
+    return requestResult(tx.objectStore("verses").count());
   }
 
   async function hydrateVersesFromDB() {
