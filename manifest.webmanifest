@@ -1,6 +1,6 @@
 {
-  "name": "디지털 전경 스마트 뷰어",
-  "short_name": "전경 뷰어",
+  "name": "전경 스마트뷰어",
+  "short_name": "전경 스마트뷰어",
   "description": "대순진리회 전경을 어디서나 읽는 PWA",
   "start_url": "./",
   "display": "standalone",
