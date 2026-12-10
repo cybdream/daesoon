@@ -23,7 +23,7 @@ import { createReaderController } from "./js/reader.js";
 import { createSearchController } from "./js/search.js";
 import { createSettingsController } from "./js/settings.js";
 
-const APP_CACHE_VERSION = "2026.04.30.1";
+const APP_CACHE_VERSION = "2026.12.10.1";
 const DATA_URL = "data/scriptures.json";
 const SETTINGS_KEY = "dg_settings";
 const LAST_READ_KEY = "dg_last_read";
