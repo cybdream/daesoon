@@ -227,31 +227,30 @@ function bindEvents() {
   el.openSearchFromReader.addEventListener("click", () => setScreen("search"));
 
   bindLongPressActions();
-    return settingsController.openSettingsDialog();
 
-    el.actionBookmark.addEventListener("click", (event) => {
-      event.preventDefault();
-      toggleBookmarkCurrent();
-    });
+  el.actionBookmark.addEventListener("click", (event) => {
+    event.preventDefault();
+    toggleBookmarkCurrent();
+  });
 
-    el.actionCopy.addEventListener("click", async (event) => {
-      event.preventDefault();
-      const current = currentVerse();
-      if (!current) return;
-      await navigator.clipboard.writeText(`${current.path} ${current.text}`);
-      toast("구절을 복사했습니다.");
-    });
+  el.actionCopy.addEventListener("click", async (event) => {
+    event.preventDefault();
+    const current = currentVerse();
+    if (!current) return;
+    await navigator.clipboard.writeText(`${current.path} ${current.text}`);
+    toast("구절을 복사했습니다.");
+  });
 
-    el.actionShare.addEventListener("click", async (event) => {
-      event.preventDefault();
-      await shareCurrentVerse();
-    });
+  el.actionShare.addEventListener("click", async (event) => {
+    event.preventDefault();
+    await shareCurrentVerse();
+  });
 
-    el.closeActionBtn.addEventListener("click", (event) => {
-      event.preventDefault();
-      closeDialog(el.actionDialog);
-    });
-  }
+  el.closeActionBtn.addEventListener("click", (event) => {
+    event.preventDefault();
+    closeDialog(el.actionDialog);
+  });
+}
 
   function bindLongPressActions() {
     return readerController.bindLongPressActions();
